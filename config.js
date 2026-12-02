@@ -8,6 +8,9 @@ window.PC_CONFIG = {
   // Show a field for the 6-digit code from the sign-in email. Only switch this on after adding
   // {{ .Token }} to the "Magic Link" and "Confirm signup" email templates in Supabase.
   emailCode: false,
+  // Show the made-up sample round (140 pretend participants and example suggested changes) until
+  // enough real answers have come in. Preview the site without it by adding ?sample=0 to the address.
+  sampleData: true,
   // The one public space (its slug), created by supabase/seed.sql
   space: 'apertus'
 };

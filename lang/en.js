@@ -111,6 +111,12 @@ window.I18N.en = {
     hidden: '{n} more in groups smaller than 5, not shown.'
   },
   rate: {
+    emptyH: 'Nothing to rate yet',
+    empty: 'No one has suggested a change yet. Be the first: pick a sentence of the charter and write how you would put it.',
+    emptyBtn: 'Suggest the first change →',
+    first: 'No answers yet. Be one of the first 10 to rate this change.',
+    few: 'Only {n} answers so far. Be one of the first 10.',
+    few_one: 'Only 1 answer so far. Be one of the first 10.',
     eyebrow: 'Change {i} of {n}',
     q: 'Would this change make the charter better?',
     current: 'The sentence today',
@@ -145,28 +151,12 @@ window.I18N.en = {
     intro: 'Is a sentence unclear, too strict, or missing something? Write your own version.',
     step1: 'Pick a sentence', step2: 'Write your version', step3: 'Others rate it',
     tip: 'Tip: select a few words in a sentence to change just those.',
-    mapH: 'Where this fits in the charter',
-    mapP: 'The Apertus Charter has 11 articles. This round covers the 3 in colour.',
-    inRound: 'In this round', notInRound: 'Not in this round',
     sentences: '{n} sentences', sentences_one: '1 sentence',
     change: 'Change',
     mine: 'Your suggested changes',
     waiting: 'Waiting for others to rate it.',
     finish: 'Finish →'
   },
-  charterMap: [
-    ['Response quality', 'Writing clear, accurate and useful answers.'],
-    ['Knowledge and reasoning', 'Using verified facts and sound reasoning.'],
-    ['Respectful communication', 'Treating people with courtesy, fairness and accessibility.'],
-    ['Preventing Harm', 'Protecting safety and refusing harmful requests.'],
-    ['Resolving value conflicts', 'Handling trade-offs openly and keeping to principles.'],
-    ['Limits of professional advice', 'Explaining, without giving medical, legal or financial advice.'],
-    ['Collective decision-making', 'Supporting fair and constructive group decisions.'],
-    ['Autonomy and Personal Boundaries', 'Respecting choice, privacy and clear limits.'],
-    ['Long-term thinking and sustainability', 'Considering long-term impacts and risks.'],
-    ['Human Agency', 'Keeping humans in control and independent.'],
-    ['AI identity and limits', 'Being clear about what the AI is and is not.']
-  ],
   done: {
     h: 'Thank you!',
     p: 'You rated {n} changes. Your answers are already in the results.',
@@ -183,15 +173,14 @@ window.I18N.en = {
 
   // ---------- Proposal form (app.js) ----------
   form: {
+    edit: 'Edit the sentence like a document: change only the words you want.',
+    preview: 'Your change',
+    previewNone: 'Nothing changed yet.',
+    needChange: 'Change something in the sentence first.',
     h: 'Suggest a change',
-    what: 'What do you want to do with the marked words?',
-    replace: 'Replace them', remove: 'Delete them', add: 'Add words after them', addHere: 'Add words here',
-    newText: 'Your wording',
-    newTextPh: 'The words you would use instead',
     why: 'Why? (optional, but it helps others decide)',
     whyPh: 'What problem does this fix? Who does it affect?',
     submit: 'Send suggested change',
-    needText: 'Write your wording, or choose “Delete them”.',
     sentLive: 'Thank you! Others can now rate your suggested change.',
     sentSample: 'Saved in this browser (sample round). It is now waiting for ratings.',
     signFirst: 'Please sign in first.',
@@ -222,6 +211,11 @@ window.I18N.en = {
 
   // ---------- Results ----------
   results: {
+    emptyH: 'No results yet',
+    empty: 'As soon as people suggest and rate changes to the charter, the results appear here. Be one of the first.',
+    emptyBtn: 'Take part →',
+    noAnswers: 'No answers yet. Be one of the first 10 to rate it.',
+    fewAnswers: '{n} of 10 answers so far.',
     title: 'Stats',
     h: 'What people <em>think so far.</em>',
     lede: 'This shows how people rated each suggested change. Real people and users decide here, not an AI!',
@@ -320,10 +314,13 @@ window.I18N.en = {
 
   // ---------- Charter viewer ----------
   viewer: {
+    noneH: 'No suggested changes yet',
+    none: 'Be the first: select a few words in any article, or go to Take part.',
     title: 'The Apertus Charter',
     h: 'The Apertus <em>Charter.</em>',
     lede: 'Coloured phrases show where people suggest changes. To see the proposed changes, click on the highlighted text, which will also show how people rated them.',
-    notice: '<b>Sample data.</b> Sentences shortened from Version 1.0 of the <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">Apertus Charter</a>; 3 of its 11 articles are shown. Suggested changes and ratings are made up for now.',
+    notice: '<b>Full text</b> of Version 1.0 of the <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">Apertus Charter</a>. English is the original; German and French are our own translations. <b>Sample data:</b> the suggested changes and ratings are made up for now.',
+    articles: 'Articles',
     legend: 'Colour shows how high the agreement for the best-rated suggested change is:',
     emptyH: 'Pick a coloured phrase',
     empty: 'You will see every suggested change for it, and how people rated each one.',

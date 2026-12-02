@@ -29,10 +29,11 @@ This branch (`main`) is the public website for the Apertus Charter. The [`charte
 ├── organise.html         # Organise (admins only, English only, not in the menu)
 ├── lang/
 │   ├── en.js             # all English text
-│   ├── de.js             # all German text, incl. translated charter excerpt (draft: needs native review)
-│   └── fr.js             # all French text, incl. translated charter excerpt (draft: needs native review)
+│   ├── de.js             # all German text, incl. translated example changes (draft: needs native review)
+│   └── fr.js             # all French text, incl. translated example changes (draft: needs native review)
 ├── i18n.js               # picks the language (?lang=, saved choice, browser) and fills in the text
-├── sample-data.js        # sample charter excerpt, suggested changes and examples (English; translations in lang/)
+├── charter-text.js       # the full Apertus Charter: English original + our German and French translations
+├── sample-data.js        # example suggested changes (English; translations in lang/)
 ├── bridge.js             # the scoring rule: approval with a floor across language groups, breakdowns (browser and Node)
 ├── community.js          # the sample round (140 made-up participants), plus this browser's own input
 ├── journey.js            # logic of the Take part page
@@ -42,7 +43,8 @@ This branch (`main`) is the public website for the Apertus Charter. The [`charte
 ├── kit.config.json       # model and pipeline settings (default: swiss-ai/Apertus-v1.1-1.5B-Instruct)
 ├── supabase/
 │   ├── schema.sql        # tables, access rules and join/invite functions
-│   └── seed.sql          # the open 'apertus' space with an excerpt of the Apertus Charter
+│   ├── seed.sql          # the open 'apertus' space with the full Apertus Charter
+│   └── charter-full.sql  # one-off upgrade: adds the full charter to an existing database
 ├── DATA_MODEL.md         # data model, including the tables added for the Charter Kit
 ├── Democratic fine-tuning a charter wiki for open models-2.pdf  # initial brainstorming document
 ├── README.md             # this file

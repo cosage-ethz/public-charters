@@ -74,7 +74,8 @@ VIEWS.join = () => {
 
 VIEWS.rate = () => {
   const me = ME(), ids = order(), all = C.suggestions(), byId = Object.fromEntries(all.map(s => [s.id, s]));
-  if (!ids.length) return `<p>${esc(T('results.none'))}</p>`;
+  if (!ids.length) return `<div class="empty-state"><p class="big">✎</p><h2>${esc(T('rate.emptyH'))}</h2><p>${esc(T('rate.empty'))}</p>
+    <p><button class="btn primary big" data-go="propose">${esc(T('rate.emptyBtn'))}</button></p></div>`;
   const i = Math.min(me.at || 0, ids.length - 1), s = byId[ids[i]], mine = me.ratings[s.id];
   const now = SESSION.has(s.id), label = v => T('answer.' + (VALUES.find(x => x[0] === v) || [0, 'no'])[1]);
   const ex = s.test ? `<div class="ex"><p class="lbl">${esc(T('rate.example'))}</p>
@@ -89,6 +90,7 @@ VIEWS.rate = () => {
     ${s.why ? `<p class="whyline"><span class="lbl">${esc(T('rate.why'))}</span>${esc(s.why)}</p>` : ''}
     ${ex}${note}
     <h3 class="ask">${esc(T('rate.q'))}</h3>
+    ${s.s.n < B.RULES.minRatings ? `<p class="small fewnote">${esc(s.s.n ? T('rate.few', { n: s.s.n }) : T('rate.first'))}</p>` : ''}
     <div class="choices" role="group" aria-label="${esc(T('rate.q'))}">${VALUES.map(([v, k]) =>
       `<button data-rate="${esc(s.id)}" data-v="${v}" aria-pressed="${now && mine === v}">${esc(T('answer.' + k))}</button>`).join('')}
       ${!now ? `<button class="link skip" ${last ? 'data-go="propose"' : 'data-step="1"'}>${esc(T('rate.skipLink'))}</button>` : ''}</div>
@@ -110,9 +112,10 @@ function improveBox(s) {
     <div class="row"><button class="btn primary" data-improve="${esc(s.id)}">${esc(T('rate.improveSend'))}</button><span class="err" role="alert"></span></div></div>`;
 }
 
-let OPEN = 'a4';   // the article opened in the suggestion view
+let OPEN = 'a1';   // the article opened in the suggestion view
+let JUST_SENT = false;
 VIEWS.propose = () => {
-  const own = C.suggestions().filter(x => x.own);
+  const own = C.suggestions().filter(x => x.own).sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')));
   const arts = ARTS.map(a => `<details class="artd" id="art-${a.id}" ${OPEN === a.id ? 'open' : ''}>
     <summary><span class="n">${a.n}</span><span class="t">${esc(a.t)}</span><span class="cnt">${esc(T('propose.sentences', { n: a.cl.length }))}</span></summary>
     ${a.cl.map(c => `<div class="sent"><p class="cl" data-cl="${c[0]}"><span class="num">${c[0]}</span> <span>${esc(C.clauseText(c))}</span></p>
@@ -120,11 +123,11 @@ VIEWS.propose = () => {
   return `<p class="eyebrow">${esc(T('propose.eyebrow'))}</p><h2>${esc(T('propose.h'))}</h2>
     <p class="intro">${esc(T('propose.intro'))}</p>
     <ol class="how3"><li><span>1</span>${esc(T('propose.step1'))}</li><li><span>2</span>${esc(T('propose.step2'))}</li><li><span>3</span>${esc(T('propose.step3'))}</li></ol>
+    ${own.length ? `<div class="mine"><p class="lbl">${esc(T('propose.mine'))}</p>${own.map((x, i) => `<div class="sentence ${i === 0 && JUST_SENT ? 'just' : ''}">
+      <p class="lbl">${esc(T('common.clause', { n: x.clause }))} · ${esc(x.title)}</p><p class="cl-text">${C.changedClause(x)}</p>
+      <p class="key">${T('rate.legend')} · ${esc(T('propose.waiting'))}</p></div>`).join('')}</div>` : ''}
     <div class="arts">${arts}</div>
     <p class="small muted tip">${esc(T('propose.tip'))}</p>
-    ${own.length ? `<div class="mine"><p class="lbl">${esc(T('propose.mine'))}</p>${own.map(x => `<div class="bitem">
-      <span class="meta">${esc(T('common.clause', { n: x.clause }))}</span><p class="cl-text">${C.changedClause(x)}</p>
-      <span class="small muted">${esc(T('propose.waiting'))}</span></div>`).join('')}</div>` : ''}
     <div class="nav"><button class="btn" data-go="rate">← ${esc(T('take.steps.rate'))}</button><span class="navr"><button class="btn primary" data-go="done">${esc(T('propose.finish'))}</button></span></div>`;
 };
 
@@ -225,7 +228,10 @@ document.addEventListener('change', ev => {
   if (t.dataset.pf) { if (t.value) me.profile[t.dataset.pf] = t.value; else delete me.profile[t.dataset.pf]; save(); if (me.consent) saveProfile(); }
 });
 document.addEventListener('toggle', ev => { if (ev.target.classList && ev.target.classList.contains('artd') && ev.target.open) OPEN = ev.target.id.replace('art-', ''); }, true);
-document.addEventListener('pc:proposed', () => render());
+document.addEventListener('pc:proposed', () => {
+  JUST_SENT = ME().step === 'propose'; render();
+  if (JUST_SENT) { const el = document.querySelector('.mine .sentence.just'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); setTimeout(() => { JUST_SENT = false; }, 0); }
+});
 document.addEventListener('pc:ready', () => render());
 const fromHash = location.hash.slice(1);
 if (STEPS.includes(fromHash)) ME().step = fromHash;

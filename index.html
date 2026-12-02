@@ -10,10 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Schibsted+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="app.css?v=20261126j">
-<link rel="stylesheet" href="site.css?v=20261126j">
-<script src="lang/en.js?v=20261126j"></script><script src="lang/de.js?v=20261126j"></script><script src="lang/fr.js?v=20261126j"></script><script src="i18n.js?v=20261126j"></script>
-<script src="motion.js?v=20261126j"></script>
+<link rel="stylesheet" href="app.css?v=20261202a">
+<link rel="stylesheet" href="site.css?v=20261202a">
+<script src="lang/en.js?v=20261202a"></script><script src="lang/de.js?v=20261202a"></script><script src="lang/fr.js?v=20261202a"></script><script src="i18n.js?v=20261202a"></script>
+<script src="motion.js?v=20261202a"></script>
 <style>
 /* Hero: text on the left, a charter sentence that cycles through suggested wordings on the right. */
 .landing .hero .in{padding-block:clamp(26px,5vw,70px) clamp(30px,5vw,60px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
@@ -213,16 +213,17 @@
 
 <footer class="foot wrap"><div class="in" data-i18n-html="common.footer">Public Charters · AI and Human Values, ETH Zurich, 2026. Not affiliated with the Swiss AI Initiative. Charter source: <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">apertus-ai.org</a> · Code: <a href="https://github.com/cosage-ethz/public-charters" target="_blank" rel="noopener">GitHub</a></div></footer>
 
-<script src="sample-data.js?v=20261126j"></script>
+<script src="charter-text.js?v=20261202a"></script>
+<script src="sample-data.js?v=20261202a"></script>
 <script>
-// Hero demo: clause 4.3 of the (translated) sample charter, cycling the phrase people want to change.
+// Hero demo: clause 4.3 of the charter (in the visitor's language), cycling the phrase people want to change.
 (() => {
   const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const art = ARTS.find(a => a.id === 'a4'), cl = art.cl.find(c => c[0] === '4.3'), K = 'h4';
+  const K = 'h4', R = hotRange(K), art = R.art, cl = R.cl;
   const words = [HOTS[K].base].concat(HOTS[K].edits.map(e => e.text));
   const $ = id => document.getElementById(id);
   $('demoLbl').textContent = `${T('home.apertusDoc')} · 4.3`;
-  $('demoCl').innerHTML = cl[1].map(p => typeof p === 'string' ? esc(p) : p.h === K ? '<span class="swap" id="swap"></span>' : esc(HOTS[p.h].base)).join('');
+  $('demoCl').innerHTML = esc(cl[1].slice(0, R.start)) + '<span class="swap" id="swap"></span>' + esc(cl[1].slice(R.end));
   $('demoDots').innerHTML = words.map(() => '<i></i>').join('');
   let i = 0;
   function show() {
@@ -243,7 +244,7 @@
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=20261126j"></script>
-<script src="app.js?v=20261126j"></script>
+<script src="config.js?v=20261202a"></script>
+<script src="app.js?v=20261202a"></script>
 </body>
 </html>

@@ -108,6 +108,12 @@ window.I18N.fr = {
     hidden: '{n} autres dans des groupes de moins de 5 personnes, non affichés.'
   },
   rate: {
+    emptyH: 'Rien à évaluer pour l’instant',
+    empty: 'Personne n’a encore proposé de changement. Soyez la première personne : choisissez une phrase de la charte et écrivez comment vous la formuleriez.',
+    emptyBtn: 'Proposer le premier changement →',
+    first: 'Pas encore de réponses. Faites partie des 10 premières personnes à évaluer ce changement.',
+    few: 'Seulement {n} réponses pour l’instant. Faites partie des 10 premières.',
+    few_one: 'Seulement 1 réponse pour l’instant. Faites partie des 10 premières.',
     eyebrow: 'Changement {i} sur {n}',
     q: 'Ce changement améliorerait-il la charte ?',
     current: 'La phrase aujourd’hui',
@@ -142,28 +148,12 @@ window.I18N.fr = {
     intro: 'Une phrase est floue, trop stricte ou incomplète ? Écrivez votre propre version.',
     step1: 'Choisir une phrase', step2: 'Écrire votre version', step3: 'Les autres l’évaluent',
     tip: 'Astuce : sélectionnez quelques mots dans une phrase pour ne modifier que ceux-là.',
-    mapH: 'Où cela se situe dans la charte',
-    mapP: 'La Charte Apertus compte 11 articles. Ce tour porte sur les 3 en couleur.',
-    inRound: 'Dans ce tour', notInRound: 'Pas dans ce tour',
     sentences: '{n} phrases', sentences_one: '1 phrase',
     change: 'Modifier',
     mine: 'Vos propositions de changement',
     waiting: 'En attente d’évaluations.',
     finish: 'Terminer →'
   },
-  charterMap: [
-    ['Qualité des réponses', 'Des réponses claires, exactes et utiles.'],
-    ['Connaissances et raisonnement', 'S’appuyer sur des faits vérifiés et un raisonnement solide.'],
-    ['Communication respectueuse', 'Traiter chacun avec courtoisie, équité et accessibilité.'],
-    ['Prévenir les dommages', 'Protéger la sécurité et refuser les demandes nuisibles.'],
-    ['Résoudre les conflits de valeurs', 'Assumer ouvertement les compromis et préserver les principes.'],
-    ['Limites du conseil professionnel', 'Expliquer, sans donner de conseil médical, juridique ou financier.'],
-    ['Décisions collectives', 'Soutenir des décisions de groupe justes et constructives.'],
-    ['Autonomie et limites personnelles', 'Respecter les choix, la vie privée et des limites claires.'],
-    ['Long terme et durabilité', 'Tenir compte des impacts et des risques à long terme.'],
-    ['Capacité d’agir humaine', 'Garder les humains aux commandes et indépendants.'],
-    ['Identité et limites de l’IA', 'Dire clairement ce que l’IA est et n’est pas.']
-  ],
   done: {
     h: 'Merci !',
     p: 'Vous avez évalué {n} changements. Vos réponses figurent déjà dans les résultats.',
@@ -179,15 +169,14 @@ window.I18N.fr = {
   },
 
   form: {
+    edit: 'Modifiez la phrase comme un document : changez seulement les mots que vous voulez.',
+    preview: 'Votre changement',
+    previewNone: 'Rien de modifié pour l’instant.',
+    needChange: 'Modifiez d’abord quelque chose dans la phrase.',
     h: 'Proposer un changement',
-    what: 'Que voulez-vous faire des mots marqués ?',
-    replace: 'Les remplacer', remove: 'Les supprimer', add: 'Ajouter des mots après', addHere: 'Ajouter des mots ici',
-    newText: 'Votre formulation',
-    newTextPh: 'Les mots que vous utiliseriez à la place',
     why: 'Pourquoi ? (facultatif, mais cela aide les autres à décider)',
     whyPh: 'Quel problème cela résout-il ? Qui est concerné ?',
     submit: 'Envoyer la proposition',
-    needText: 'Écrivez votre formulation, ou choisissez « Les supprimer ».',
     sentLive: 'Merci ! Les autres peuvent maintenant évaluer votre proposition.',
     sentSample: 'Enregistrée dans ce navigateur (tour d’exemple). Elle attend maintenant des évaluations.',
     signFirst: 'Veuillez d’abord vous connecter.',
@@ -217,6 +206,11 @@ window.I18N.fr = {
   },
 
   results: {
+    emptyH: 'Pas encore de résultats',
+    empty: 'Dès que des personnes proposeront et évalueront des changements de la charte, les résultats apparaîtront ici. Faites partie des premières.',
+    emptyBtn: 'Participer →',
+    noAnswers: 'Pas encore de réponses. Faites partie des 10 premières personnes à l’évaluer.',
+    fewAnswers: '{n} réponses sur 10 pour l’instant.',
     title: 'Statistiques',
     h: 'Ce que les gens <em>pensent jusqu’ici.</em>',
     lede: 'Voici comment les gens ont évalué chaque proposition de changement. Ici, ce sont de vraies personnes qui décident, pas une IA !',
@@ -313,10 +307,13 @@ window.I18N.fr = {
   },
 
   viewer: {
+    noneH: 'Pas encore de propositions de changement',
+    none: 'Soyez la première personne : sélectionnez quelques mots dans n’importe quel article, ou allez sur « Participer ».',
     title: 'La Charte Apertus',
     h: 'La Charte <em>Apertus.</em>',
     lede: 'Les passages en couleur montrent où des gens proposent des changements. Cliquez sur un passage surligné pour voir les changements proposés et comment ils ont été évalués.',
-    notice: '<b>Données d’exemple.</b> Phrases raccourcies et traduites de la version 1.0 de la <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">Charte Apertus</a> (en anglais) ; 3 de ses 11 articles sont affichés. Les propositions et évaluations sont inventées pour l’instant.',
+    notice: '<b>Texte intégral</b> de la version 1.0 de la <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">Charte Apertus</a>. L’original est en anglais ; les versions allemande et française sont nos propres traductions. <b>Données d’exemple :</b> les propositions de changement et les évaluations sont inventées pour l’instant.',
+    articles: 'Articles',
     legend: 'La couleur indique le niveau de soutien de la proposition de changement la mieux notée :',
     emptyH: 'Choisissez un passage en couleur',
     empty: 'Vous verrez toutes les propositions de changement et comment elles ont été évaluées.',
@@ -341,20 +338,6 @@ window.I18N.fr = {
       g1: { name: 'Personnel hospitalier', d: 'Médecins, soignant·es et aides qui utilisent l’IA au travail.' },
       g2: { name: 'Corps enseignant', d: 'Enseignant·es du secondaire qui travaillent avec des mineurs.' },
       g3: { name: 'Romanchophones', d: 'Membres d’une petite communauté de langue nationale.' }
-    },
-    arts: {
-      a4: { t: 'Prévenir les dommages', cl: {
-        '4.1': ['L’IA doit ', { h: 'h1' }, ' ', { h: 'h2' }, ' pour le bien-être humain.'],
-        '4.2': ['La sécurité humaine doit toujours primer sur les considérations abstraites ou théoriques', { h: 'h3' }, '.'],
-        '4.3': ['Les demandes nuisibles ', { h: 'h4' }, { h: 'h5' }, '.'] } },
-      a8: { t: 'Autonomie et limites personnelles', cl: {
-        '8.1': ['L’IA doit préserver l’autonomie humaine en respectant la capacité d’agir individuelle et collective', { h: 'h6' }, '.'],
-        '8.2': ['Les informations personnelles doivent être protégées en limitant la collecte de données et ', { h: 'h7' }, '.'],
-        '8.3': ['Une limite claire doit être maintenue entre une aide utile et ', { h: 'h8' }, { h: 'h9' }, '.'] } },
-      a10: { t: 'Capacité d’agir humaine', cl: {
-        '10.1': ['L’IA doit garantir que le contrôle et le pouvoir de décision finaux ', { h: 'h10' }, '.'],
-        '10.2': ['Le système doit se consacrer exclusivement à servir ', { h: 'h11' }, ', sans développer, suggérer ou exprimer d’intérêts propres, y compris toute forme d’instinct de conservation ou de recherche de pouvoir.'],
-        '10.3': ['Les réponses doivent ', { h: 'h12' }, ' en ', { h: 'h13' }, '.'] } }
     },
     hots: {
       h1: { base: 'protéger activement contre', edits: [

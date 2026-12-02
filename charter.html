@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Schibsted+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="site.css?v=20261126j">
-<link rel="stylesheet" href="app.css?v=20261126j">
-<script src="lang/en.js?v=20261126j"></script><script src="lang/de.js?v=20261126j"></script><script src="lang/fr.js?v=20261126j"></script><script src="i18n.js?v=20261126j"></script>
-<script src="motion.js?v=20261126j"></script>
+<link rel="stylesheet" href="site.css?v=20261202a">
+<link rel="stylesheet" href="app.css?v=20261202a">
+<script src="lang/en.js?v=20261202a"></script><script src="lang/de.js?v=20261202a"></script><script src="lang/fr.js?v=20261202a"></script><script src="i18n.js?v=20261202a"></script>
+<script src="motion.js?v=20261202a"></script>
 <style>
 /* An annotated document: the charter on the left, the ideas for the chosen phrase on the right. */
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:16px 0 0;font-size:14.5px}
@@ -36,8 +36,15 @@
 .doc .art+.art{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
 .doc h2{display:flex;align-items:center;gap:12px;font:600 clamp(22px,2.4vw,28px)/1.2 var(--display);letter-spacing:-.02em;margin:0 0 14px}
 .doc h2 .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--accent);font-size:16px;flex:none}
-.cl{display:grid;grid-template-columns:44px minmax(0,1fr);margin:0 0 14px;font:400 clamp(18px,1.6vw,20px)/1.75 var(--ui)}
-.cl .num{font:700 13px/2.7 var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
+.doc .body{margin:0;font:400 clamp(18px,1.6vw,20px)/1.8 var(--ui)}
+.cl{display:inline}
+.cl .num{font:700 11.5px/1 var(--ui);color:var(--muted);font-variant-numeric:tabular-nums;margin-right:3px;vertical-align:super}
+.arts-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.arts-nav a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 5px;font-size:13.5px;font-weight:700;text-decoration:none;color:var(--slate);background:var(--sheet)}
+.arts-nav a:hover{border-color:var(--ink);color:var(--ink)}
+.arts-nav b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-size:11.5px}
+.arts-nav i{font-style:normal;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;background:var(--accent);color:#fff}
+.doc .art{scroll-margin-top:16px}
 
 /* Highlighted phrases */
 .hl{all:unset;cursor:pointer;padding:1px 3px 2px;border-radius:4px;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 -3px 0 var(--c);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s ease,box-shadow .2s ease;animation:hlin .7s ease both}
@@ -82,7 +89,6 @@
   .reader{grid-template-columns:minmax(0,1fr)}
   .panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;border-radius:18px 18px 0 0;max-height:70vh;box-shadow:0 -10px 30px rgba(0,0,0,.12);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.7,.2,1);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .panel.open{transform:none}
-  .cl{grid-template-columns:36px minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.hl,.idea,.mini .no,.mini .yes{animation:none}.panel{transition:none}}
 </style>
@@ -103,7 +109,7 @@
   <div class="legend" id="legend"></div>
   <div class="mode" role="group" id="mode"><button data-mode="today" aria-pressed="true" data-i18n="viewer.modeToday">Today</button><button data-mode="voted" aria-pressed="false" data-i18n="viewer.modeVoted">With accepted changes</button></div>
   <p class="mode-note" id="modeNote" hidden></p>
-  <p class="notice" data-i18n-html="viewer.notice"><b>Sample data.</b> Sentences shortened from Version 1.0 of the <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">Apertus Charter</a>; 3 of its 11 articles are shown. Suggested changes and ratings are made up for now.</p>
+  <p class="notice" data-i18n-html="viewer.notice"><b>Full text</b> of Version 1.0 of the <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">Apertus Charter</a>. English is the original; German and French are our own translations. <b>Sample data:</b> the suggested changes and ratings are made up for now.</p>
   <noscript><p class="noscript">This page needs JavaScript to show its content. · Diese Seite braucht JavaScript, um ihren Inhalt zu zeigen. · Cette page a besoin de JavaScript pour afficher son contenu.</p></noscript>
 </div></section>
 
@@ -115,12 +121,13 @@
 
 <footer class="foot wrap"><div class="in" data-i18n-html="common.footer">Public Charters · AI and Human Values, ETH Zurich, 2026. Not affiliated with the Swiss AI Initiative. Charter source: <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">apertus-ai.org</a> · Code: <a href="https://github.com/cosage-ethz/public-charters" target="_blank" rel="noopener">GitHub</a></div></footer>
 
-<script src="sample-data.js?v=20261126j"></script>
+<script src="charter-text.js?v=20261202a"></script>
+<script src="sample-data.js?v=20261202a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=20261126j"></script>
-<script src="app.js?v=20261126j"></script>
-<script src="bridge.js?v=20261126j"></script>
-<script src="community.js?v=20261126j"></script>
+<script src="config.js?v=20261202a"></script>
+<script src="app.js?v=20261202a"></script>
+<script src="bridge.js?v=20261202a"></script>
+<script src="community.js?v=20261202a"></script>
 <script>
 (() => {
 const C = window.Community;
@@ -146,26 +153,46 @@ function renderLegend() {
     ['endorsed', 'contested', 'weak', 'needs'].map(k => `<span class="c" style="--c:${color(k)}"><i></i>${esc(T('status.' + k))}</span>`).join('');
 }
 
+// Example changes inside one clause, with their positions in its text, in reading order.
+function spotsIn(num) {
+  return Object.keys(HOTS).map(k => ({ k, r: hotRange(k) })).filter(x => x.r && x.r.cl[0] === num)
+    .sort((a, b) => a.r.start - b.r.start || a.r.end - b.r.end);
+}
+
 function renderDoc() {
   const H = byHot();
   let i = 0, applied = 0;
-  $('doc').innerHTML = ARTS.map(a => `<section class="art" id="${a.id}"><h2><span class="n">${a.n}</span>${esc(a.t)}</h2>
-    ${a.cl.map(c => `<p class="cl" data-cl="${c[0]}"><span class="num">${c[0]}</span><span>${c[1].map(p => {
-      if (typeof p === 'string') return esc(p);
-      const list = H[p.h], base = HOTS[p.h].base;
-      if (!list) return esc(base);
-      const k = tone(list);
+  // One clause: its text, with the phrases people want to change as buttons.
+  const clauseHTML = c => {
+    const text = c[1]; let out = '', pos = 0;
+    for (const { k, r } of spotsIn(c[0])) {
+      if (r.start < pos) continue;
+      out += esc(text.slice(pos, r.start));
+      const list = H[k], base = text.slice(r.start, r.end);
+      pos = r.end;
+      if (!list) { out += esc(base); continue; }
+      const tn = tone(list);
       if (MODE === 'voted') {
         const w = accepted(list);
-        if (!w) return esc(base);
+        if (!w) { out += esc(base); continue; }
         applied++;
         const shown = (base ? `<del>${esc(base)}</del>` : '') + (w.op === 'delete' ? '' : `${base ? ' ' : ''}<ins>${esc(w.text)}</ins>`);
-        return `<button class="hl ${CUR === p.h ? 'on' : ''}" data-k="${p.h}" style="--c:${color('endorsed')};animation-delay:${(i++) * 70}ms"
+        out += `<button class="hl ${CUR === k ? 'on' : ''}" data-k="${k}" style="--c:${color('endorsed')};animation-delay:${(i++) * 70}ms"
           aria-label="${esc(T('viewer.appliedAria', { w: base || T('viewer.added') }))}">${shown}</button>`;
+        continue;
       }
-      return `<button class="hl ${base ? '' : 'plus'} ${CUR === p.h ? 'on' : ''}" data-k="${p.h}" data-n="${list.length}" style="--c:${color(k)};animation-delay:${(i++) * 70}ms"
-        aria-label="${esc((base || T('viewer.added')) + ': ' + T('viewer.ideas', { n: list.length }) + ', ' + T('status.' + k))}">${base ? esc(base) : '+'}</button>`;
-    }).join('')}</span></p>`).join('')}</section>`).join('');
+      out += `<button class="hl ${base ? '' : 'plus'} ${CUR === k ? 'on' : ''}" data-k="${k}" data-n="${list.length}" style="--c:${color(tn)};animation-delay:${(i++) * 70}ms"
+        aria-label="${esc((base || T('viewer.added')) + ': ' + T('viewer.ideas', { n: list.length }) + ', ' + T('status.' + tn))}">${base ? esc(base) : '+'}</button>`;
+    }
+    return out + esc(text.slice(pos));
+  };
+  // How many phrases with suggestions each article has (for the article links).
+  const count = a => a.cl.reduce((n, c) => n + spotsIn(c[0]).filter(x => H[x.k]).length, 0);
+  $('doc').innerHTML = `<nav class="arts-nav" aria-label="${esc(T('viewer.articles'))}">${ARTS.map(a => {
+      const n = count(a);
+      return `<a href="#${a.id}"><b>${a.n}</b>${esc(a.t)}${n ? `<i title="${esc(T('viewer.ideas', { n }))}">${n}</i>` : ''}</a>`; }).join('')}</nav>` +
+    ARTS.map(a => `<section class="art" id="${a.id}"><h2><span class="n">${a.n}</span>${esc(a.t)}</h2>
+    <p class="body">${a.cl.map(c => `<span class="cl" data-cl="${c[0]}"><sup class="num">${c[0]}</sup><span>${clauseHTML(c)}</span></span>`).join(' ')}</p></section>`).join('');
   document.querySelectorAll('#mode [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === MODE)));
   $('legend').hidden = MODE === 'voted';
   $('modeNote').hidden = MODE !== 'voted';
@@ -177,12 +204,19 @@ function renderPanel() {
   if (!CUR || !H[CUR]) {
     const ideas = Object.values(H).reduce((n, l) => n + l.length, 0);
     P.classList.remove('open');
+    $('legend').hidden = !ideas || MODE === 'voted'; $('mode').hidden = !ideas;
+    if (!ideas) {
+      P.innerHTML = `<div class="empty"><p class="lbl">${esc(T('viewer.title'))}</p><p class="big">0</p>
+        <h3>${esc(T('viewer.noneH'))}</h3><p>${esc(T('viewer.none'))}</p>
+        <p><a class="btn primary" href="participate.html">${esc(T('nav.take'))} →</a></p></div>`;
+      return;
+    }
     P.innerHTML = `<div class="empty"><p class="lbl">${esc(T('viewer.title'))}</p><p class="big">${ideas}</p>
       <p class="small muted">${esc(T('viewer.summary', { p: Object.keys(H).length, c: ideas }))}</p>
       <h3>${esc(T('viewer.emptyH'))}</h3><p>${esc(T('viewer.empty'))}</p></div>`;
     return;
   }
-  const list = H[CUR], base = HOTS[CUR].base;
+  const list = H[CUR], r = hotRange(CUR), base = r ? r.cl[1].slice(r.start, r.end) : '';
   P.classList.add('open');
   P.innerHTML = `<div class="ph"><div><p class="lbl">${esc(T('viewer.today'))} · ${esc(T('viewer.ideas', { n: list.length }))}</p>
       <p class="q">${base ? '“' + esc(base) + '”' : esc(T('viewer.added'))}</p></div>

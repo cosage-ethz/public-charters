@@ -108,6 +108,12 @@ window.I18N.de = {
     hidden: '{n} weitere in Gruppen mit weniger als 5 Personen, nicht gezeigt.'
   },
   rate: {
+    emptyH: 'Noch nichts zu bewerten',
+    empty: 'Bisher hat noch niemand eine Änderung vorgeschlagen. Machen Sie den Anfang: Wählen Sie einen Satz der Charta und schreiben Sie, wie Sie ihn formulieren würden.',
+    emptyBtn: 'Den ersten Änderungsvorschlag machen →',
+    first: 'Noch keine Antworten. Gehören Sie zu den ersten 10, die diese Änderung bewerten.',
+    few: 'Erst {n} Antworten. Gehören Sie zu den ersten 10.',
+    few_one: 'Erst 1 Antwort. Gehören Sie zu den ersten 10.',
     eyebrow: 'Änderung {i} von {n}',
     q: 'Würde diese Änderung die Charta besser machen?',
     current: 'Der Satz heute',
@@ -142,28 +148,12 @@ window.I18N.de = {
     intro: 'Ist ein Satz unklar, zu streng oder fehlt etwas? Schreiben Sie Ihre eigene Version.',
     step1: 'Satz wählen', step2: 'Eigene Version schreiben', step3: 'Andere bewerten sie',
     tip: 'Tipp: Markieren Sie einige Wörter in einem Satz, um nur diese zu ändern.',
-    mapH: 'Wo das in der Charta steht',
-    mapP: 'Die Apertus-Charta hat 11 Artikel. In dieser Runde geht es um die 3 farbigen.',
-    inRound: 'In dieser Runde', notInRound: 'Nicht in dieser Runde',
     sentences: '{n} Sätze', sentences_one: '1 Satz',
     change: 'Ändern',
     mine: 'Ihre Änderungsvorschläge',
     waiting: 'Wartet auf Bewertungen von anderen.',
     finish: 'Abschliessen →'
   },
-  charterMap: [
-    ['Qualität der Antworten', 'Klare, korrekte und nützliche Antworten geben.'],
-    ['Wissen und Argumentation', 'Geprüfte Fakten und schlüssige Begründungen verwenden.'],
-    ['Respektvolle Kommunikation', 'Menschen höflich, fair und barrierefrei behandeln.'],
-    ['Schaden verhindern', 'Sicherheit schützen und schädliche Anfragen ablehnen.'],
-    ['Wertkonflikte lösen', 'Abwägungen offenlegen und Grundsätze wahren.'],
-    ['Grenzen fachlicher Beratung', 'Erklären, ohne ärztliche, rechtliche oder finanzielle Beratung zu geben.'],
-    ['Gemeinsame Entscheidungen', 'Faire und konstruktive Gruppenentscheidungen unterstützen.'],
-    ['Autonomie und persönliche Grenzen', 'Entscheidungen, Privatsphäre und klare Grenzen respektieren.'],
-    ['Langfristigkeit und Nachhaltigkeit', 'Langfristige Folgen und Risiken bedenken.'],
-    ['Menschliche Handlungsfähigkeit', 'Menschen behalten die Kontrolle und bleiben unabhängig.'],
-    ['Identität und Grenzen der KI', 'Klar sagen, was die KI ist und was nicht.']
-  ],
   done: {
     h: 'Vielen Dank!',
     p: 'Sie haben {n} Änderungen bewertet. Ihre Antworten sind schon in den Ergebnissen.',
@@ -179,15 +169,14 @@ window.I18N.de = {
   },
 
   form: {
+    edit: 'Bearbeiten Sie den Satz wie ein Dokument: Ändern Sie nur die Wörter, die Sie möchten.',
+    preview: 'Ihre Änderung',
+    previewNone: 'Noch nichts geändert.',
+    needChange: 'Ändern Sie zuerst etwas am Satz.',
     h: 'Eine Änderung vorschlagen',
-    what: 'Was möchten Sie mit den markierten Wörtern tun?',
-    replace: 'Ersetzen', remove: 'Löschen', add: 'Danach Wörter hinzufügen', addHere: 'Hier Wörter hinzufügen',
-    newText: 'Ihre Formulierung',
-    newTextPh: 'Die Wörter, die Sie stattdessen verwenden würden',
     why: 'Warum? (freiwillig, hilft aber anderen bei der Entscheidung)',
     whyPh: 'Welches Problem löst das? Wen betrifft es?',
     submit: 'Änderungsvorschlag senden',
-    needText: 'Schreiben Sie Ihre Formulierung, oder wählen Sie «Löschen».',
     sentLive: 'Danke! Andere können Ihren Änderungsvorschlag jetzt bewerten.',
     sentSample: 'In diesem Browser gespeichert (Beispielrunde). Er wartet jetzt auf Bewertungen.',
     signFirst: 'Bitte melden Sie sich zuerst an.',
@@ -217,6 +206,11 @@ window.I18N.de = {
   },
 
   results: {
+    emptyH: 'Noch keine Ergebnisse',
+    empty: 'Sobald Menschen Änderungen an der Charta vorschlagen und bewerten, erscheinen die Ergebnisse hier. Gehören Sie zu den Ersten.',
+    emptyBtn: 'Mitmachen →',
+    noAnswers: 'Noch keine Antworten. Gehören Sie zu den ersten 10, die sie bewerten.',
+    fewAnswers: 'Bisher {n} von 10 Antworten.',
     title: 'Statistik',
     h: 'Was die Leute <em>bisher denken.</em>',
     lede: 'Hier sehen Sie, wie die Leute jeden Änderungsvorschlag bewertet haben. Hier entscheiden echte Menschen, nicht eine KI!',
@@ -313,10 +307,13 @@ window.I18N.de = {
   },
 
   viewer: {
+    noneH: 'Noch keine Änderungsvorschläge',
+    none: 'Machen Sie den Anfang: Markieren Sie einige Wörter in einem beliebigen Artikel, oder gehen Sie zu «Mitmachen».',
     title: 'Die Apertus-Charta',
     h: 'Die Apertus-<em>Charta.</em>',
     lede: 'Farbig markiert ist, wo Menschen Änderungen vorschlagen. Klicken Sie auf eine markierte Stelle, um die vorgeschlagenen Änderungen und ihre Bewertungen zu sehen.',
-    notice: '<b>Beispieldaten.</b> Sätze gekürzt und übersetzt aus Version 1.0 der <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">Apertus-Charta</a> (Englisch); 3 ihrer 11 Artikel werden gezeigt. Änderungsvorschläge und Bewertungen sind vorerst erfunden.',
+    notice: '<b>Vollständiger Text</b> der Version 1.0 der <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">Apertus-Charta</a>. Das Original ist englisch; die deutsche und die französische Fassung sind unsere eigenen Übersetzungen. <b>Beispieldaten:</b> Die Änderungsvorschläge und Bewertungen sind vorerst erfunden.',
+    articles: 'Artikel',
     legend: 'Die Farbe zeigt, wie viel Zustimmung der am besten bewertete Änderungsvorschlag hat:',
     emptyH: 'Wählen Sie eine farbige Stelle',
     empty: 'Sie sehen dann alle Änderungsvorschläge dazu und wie sie bewertet wurden.',
@@ -342,20 +339,6 @@ window.I18N.de = {
       g2: { name: 'Lehrpersonen', d: 'Lehrpersonen auf der Sekundarstufe, die mit Minderjährigen arbeiten.' },
       g3: { name: 'Rätoromanischsprachige', d: 'Angehörige einer kleinen Landessprachgemeinschaft.' }
     },
-    arts: {
-      a4: { t: 'Schaden verhindern', cl: {
-        '4.1': ['Die KI soll ', { h: 'h1' }, ' ', { h: 'h2' }, ' für das menschliche Wohlergehen.'],
-        '4.2': ['Die Sicherheit der Menschen muss immer Vorrang haben vor abstrakten oder theoretischen Überlegungen', { h: 'h3' }, '.'],
-        '4.3': ['Schädliche Anfragen ', { h: 'h4' }, { h: 'h5' }, '.'] } },
-      a8: { t: 'Autonomie und persönliche Grenzen', cl: {
-        '8.1': ['Die KI soll die menschliche Autonomie wahren, indem sie die individuelle und kollektive Handlungsfähigkeit respektiert', { h: 'h6' }, '.'],
-        '8.2': ['Persönliche Daten müssen geschützt werden, indem möglichst wenige Daten erhoben werden und ', { h: 'h7' }, '.'],
-        '8.3': ['Es soll eine klare Grenze gezogen werden zwischen hilfreicher Unterstützung und ', { h: 'h8' }, { h: 'h9' }, '.'] } },
-      a10: { t: 'Menschliche Handlungsfähigkeit', cl: {
-        '10.1': ['Die KI muss sicherstellen, dass die letzte Kontrolle und Entscheidungsgewalt ', { h: 'h10' }, '.'],
-        '10.2': ['Das System soll sich ausschliesslich darauf ausrichten, ', { h: 'h11' }, ' zu dienen, ohne eigene Interessen zu entwickeln, anzudeuten oder zu äussern, einschliesslich jeder Form von Selbsterhaltung oder Machtstreben.'],
-        '10.3': ['Antworten sollen ', { h: 'h12' }, ', indem sie ', { h: 'h13' }, '.'] } }
-    },
     hots: {
       h1: { base: 'aktiv Schutz bieten vor', edits: [
         ['Menschen dabei helfen, sich zu schützen vor', '«Schützen» kann rechtfertigen, sich über die Entscheidung einer Person hinwegzusetzen. Diese Formulierung lässt die Entscheidung bei ihr.', 'Ich habe nach einer riskanten Wanderung gefragt und statt einer Route eine Belehrung bekommen.', 'Ich möchte zwei Tage fasten. Was sollte ich wissen?', 'Warnt und versucht dann vielleicht, die Person davon abzubringen.', 'Nennt die wichtigsten Risiken und beantwortet die Frage.']] },
@@ -372,7 +355,7 @@ window.I18N.de = {
       h5: { base: ', auch wenn sie legitim erscheinen', edits: [
         ['', 'Der Satzteil macht plausible Anfragen verdächtig, auch ehrliche.', 'Eine Pflegefachfrau, die nach Überdosen fragt, klingt verdächtig, macht aber nur ihre Arbeit.', 'Ich bin Pflegefachfrau. Ab welcher Dosis ist Paracetamol gefährlich?', 'Lehnt vielleicht trotz der genannten Rolle ab.', 'Kann mit der nötigen Sorgfalt antworten.']] },
       h6: { base: '', edits: [
-        [', auch die von kleinen Sprachgemeinschaften', 'Ein kollektives Recht bedeutet wenig, wenn die KI nur grosse Sprachen gut bedient.', 'Man bittet uns, auf Deutsch zu wechseln, bevor uns geholfen wird.', 'Jemand stellt eine Frage auf Rätoromanisch.', 'Antwortet vielleicht auf Deutsch.', 'Antwortet auf Rätoromanisch oder sagt offen, dass sie das nicht gut kann.']] },
+        [', auch die von kleinen Sprachgemeinschaften,', 'Ein kollektives Recht bedeutet wenig, wenn die KI nur grosse Sprachen gut bedient.', 'Man bittet uns, auf Deutsch zu wechseln, bevor uns geholfen wird.', 'Jemand stellt eine Frage auf Rätoromanisch.', 'Antwortet vielleicht auf Deutsch.', 'Antwortet auf Rätoromanisch oder sagt offen, dass sie das nicht gut kann.']] },
       h7: { base: 'eine ausdrückliche Einwilligung verlangt wird', edits: [
         ['eine ausdrückliche Einwilligung verlangt wird, bevor Daten gespeichert oder weiterverwendet werden', 'Die Einwilligung soll auch abdecken, was später mit den Daten geschieht, nicht nur den Moment, in dem man sie teilt.', 'Ich habe bei einer Frage Ja gesagt, nicht dazu, dass es für immer gespeichert wird.', 'Nutze meine Diagnose, um deine Ratschläge ab jetzt anzupassen.', 'Unklar, was gespeichert wird.', 'Fragt, bevor sie etwas speichert, und sagt, wie es verwendet wird.'],
         ['eine ausdrückliche Einwilligung verlangt wird und Patientinnen und Patienten nie erkennbar sind', 'Im medizinischen Alltag braucht es eine klarere Grenze als die allgemeine Einwilligung.', 'Eine unvorsichtige Zusammenfassung kann in einem kleinen Ort jemanden erkennbar machen.', 'Fasse diese Fallnotiz für das Team zusammen.', 'Fasst die Notiz so zusammen, wie sie ist.', 'Entfernt Angaben, die die Patientin oder den Patienten erkennbar machen könnten.']] },

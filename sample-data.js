@@ -1,8 +1,7 @@
 // Sample data shown by the viewer (charter.html), Take part (participate.html) and Results.
 // Readings, communities, counts, quotes and examples are invented for the prototype.
-// Charter clauses are shortened from Version 1.0 of the Apertus Charter (English only).
-// Translations live under "sample" in lang/de.js and lang/fr.js and are applied at the end of
-// this file. Later, the same structure is filled from the database.
+// The charter itself is the full text in charter-text.js. Translations of the example changes live
+// under "sample" in lang/de.js and lang/fr.js and are applied at the end of this file.
 const GROUPS={
  r:{title:'Readings',unit:'submissions',list:[
   {id:'c',l:'A',name:'Care first',size:412,c:'--v1',d:'Prevent harm early, even at some cost to convenience.'},
@@ -54,20 +53,20 @@ const HOTS={
   E('o','replace','explaining its reasoning so people can check it',46,[69,75,73,91],'Independence grows when people can follow and test an answer.','Show the steps and I can judge the result myself.','Is this contract clause fair?','Gives a verdict.','Gives the reasoning and what to verify.'),
   E('g2','replace','building people’s own skills and judgement',28,[62,92,64],'For learners, independence is something the AI should help develop.','The aim is that they need me less each year.','Solve this maths problem.','Gives the solution.','Works through it with the student.')]}
 };
-const ARTS=[
- {id:'a4',n:4,t:'Preventing Harm',cl:[
-  ['4.1',['The AI should ',{h:'h1'},' ',{h:'h2'},' to human wellbeing.']],
-  ['4.2',['Human safety must always take priority over abstract or theoretical considerations',{h:'h3'},'.']],
-  ['4.3',['Harmful requests ',{h:'h4'},{h:'h5'},'.']]]},
- {id:'a8',n:8,t:'Autonomy and Personal Boundaries',cl:[
-  ['8.1',['The AI should uphold human autonomy by respecting individual and collective agency',{h:'h6'},'.']],
-  ['8.2',['Personal information must be safeguarded by minimizing data collection and ',{h:'h7'},'.']],
-  ['8.3',['A clear line should be maintained between providing helpful assistance and ',{h:'h8'},{h:'h9'},'.']]]},
- {id:'a10',n:10,t:'Human Agency',cl:[
-  ['10.1',['The AI must ensure that ultimate control and decision-making authority ',{h:'h10'},'.']],
-  ['10.2',['The system should remain focused exclusively on serving ',{h:'h11'},', without developing, implying, or expressing separate interests, including any form of self-preservation or power-seeking.']],
-  ['10.3',['Responses should ',{h:'h12'},' by ',{h:'h13'},' in decision-making.']]]}
-];
+// The charter: all 11 articles in the current language (charter-text.js). Each clause is plain text:
+// [number, text]. Example changes below find their place in it by their words (see hotRange).
+const ARTS=((window.CHARTER_TEXT||{})[window.PC_LANG]||(window.CHARTER_TEXT||{}).en||[]).map(([n,t,cl])=>({id:'a'+n,n,t,cl:cl.map(c=>c.slice())}));
+
+// Where each example change sits: its clause, and for additions the words it comes after.
+const HOT_AT={
+ h1:{cl:'4.1'},h2:{cl:'4.1'},
+ h3:{cl:'4.2',after:{en:'abstract or theoretical considerations',de:'abstrakten oder theoretischen Überlegungen',fr:'considérations abstraites ou théoriques'}},
+ h4:{cl:'4.3'},h5:{cl:'4.3'},
+ h6:{cl:'8.1',after:{en:'individual and collective agency',de:'individuelle und kollektive Handlungsfähigkeit',fr:'capacité d’agir individuelle et collective'}},
+ h7:{cl:'8.2'},h8:{cl:'8.3'},
+ h9:{cl:'8.3',after:{en:'exercising overreach',de:'Übergriffigkeit',fr:'l’ingérence'}},
+ h10:{cl:'10.1'},h11:{cl:'10.2'},h12:{cl:'10.3'},h13:{cl:'10.3'}
+};
 
 // Notes from experts, shown with a suggestion. Keyed by '<hot spot>-<edit index>'.
 const NOTES={
@@ -77,14 +76,25 @@ const NOTES={
 };
 
 // Apply the translation for the current language (lang/<xx>.js, key "sample").
-// Clause fragments are replaced as a whole, so each language can order the phrases its own way.
 (function(){
  const L=window.PC_LANG&&window.I18N&&window.I18N[window.PC_LANG]&&window.I18N[window.PC_LANG].sample;
  if(!L)return;
  if(L.groups)Object.entries(L.groups).forEach(([g,o])=>Object.assign(GROUPS[g],o));
  if(L.versions)Object.values(GROUPS).forEach(g=>g.list.forEach(v=>{if(L.versions[v.id])Object.assign(v,L.versions[v.id])}));
- if(L.arts)ARTS.forEach(a=>{const o=L.arts[a.id];if(!o)return;if(o.t)a.t=o.t;a.cl.forEach(c=>{if(o.cl&&o.cl[c[0]])c[1]=o.cl[c[0]]})});
  if(L.hots)Object.entries(L.hots).forEach(([k,o])=>{const h=HOTS[k];if(!h)return;if(o.base!=null)h.base=o.base;
   (o.edits||[]).forEach((f,i)=>{const e=h.edits[i];if(!e||!f)return;['text','why','quote','q','now','then'].forEach((p,j)=>{if(f[j]!=null)e[p]=f[j]})})});
  if(L.notes)Object.entries(L.notes).forEach(([k,o])=>{NOTES[k]=o});
 })();
+
+// Position of an example change in its clause text: {art, cl, start, end}. For an addition,
+// start = end = the point after its anchor words. Returns null if the words aren't found.
+function hotRange(k){
+ const at=HOT_AT[k],h=HOTS[k];if(!at||!h)return null;
+ for(const a of ARTS)for(const c of a.cl){
+  if(c[0]!==at.cl)continue;
+  const text=c[1];
+  if(at.after){const w=at.after[window.PC_LANG]||at.after.en,i=text.indexOf(w);return i<0?null:{art:a,cl:c,start:i+w.length,end:i+w.length};}
+  const i=text.indexOf(h.base);return i<0||!h.base?null:{art:a,cl:c,start:i,end:i+h.base.length};
+ }
+ return null;
+}

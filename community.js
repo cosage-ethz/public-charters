@@ -29,15 +29,18 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ME)); } catc
 const reset = () => { ME = blank(); save(); };
 
 // ---------- charter helpers ----------
-const clauseOfHot = k => { for (const a of ARTS) for (const c of a.cl) if (c[1].some(p => p.h === k)) return { a, c }; return null; };
+const clauseOfHot = k => { const r = hotRange(k); return r ? { a: r.art, c: r.cl } : null; };
 const clauseByNumber = n => { for (const a of ARTS) for (const c of a.cl) if (c[0] === n) return { a, c }; return null; };
-const clauseText = c => c[1].map(p => typeof p === 'string' ? p : HOTS[p.h].base).join('');
+const clauseText = c => c[1];
 
 // ---------- the made-up participants ----------
 // Each leans towards one of the viewer's four readings (index into an edit's support array),
 // loosely linked to their profile so the breakdowns show some differences.
-const SIZE = 140;
+// Sample data on or off: config.js (sampleData), overridden by ?sample=0 / ?sample=1 for previews.
+const SAMPLE = (() => { const q = new URLSearchParams(location.search).get('sample'); return q != null ? q !== '0' : (window.PC_CONFIG || {}).sampleData !== false; })();
+const SIZE = SAMPLE ? 140 : 0;
 const PEOPLE = (() => {
+  if (!SAMPLE) return [];
   const rnd = B.seeded('people'), pick = (a, w) => { let u = rnd() * w.reduce((x, y) => x + y, 0); for (let i = 0; i < a.length; i++) { u -= w[i]; if (u <= 0) return a[i]; } return a[a.length - 1]; };
   const [AGE, LANG, AI] = DEMOGRAPHICS.map(q => q.options);
   const out = [];
@@ -62,8 +65,9 @@ const PEOPLE = (() => {
 // ---------- suggestions ----------
 function sampleSuggestions() {
   const out = [];
+  if (!SAMPLE) return out;
   Object.entries(HOTS).forEach(([k, h]) => h.edits.forEach((e, i) => {
-    const f = clauseOfHot(k);
+    const f = clauseOfHot(k); if (!f) return;
     out.push({ id: `${k}-${i}`, hot: k, clause: f ? f.c[0] : '', art: f ? f.a : null, title: f ? f.a.t : '', op: e.op, base: h.base, text: e.text,
       why: e.why, sup: e.sup, note: (typeof NOTES !== 'undefined' && NOTES[`${k}-${i}`]) || null,
       test: e.q ? { prompt: e.q, today: e.now, with_edit: e.then } : null });
@@ -123,23 +127,42 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&am
 const pct = x => Math.round(x * 100) + '%';
 
 // The clause as a sentence, with this suggestion shown as a tracked change (old struck through, new underlined).
+// Word-by-word comparison of two versions of a sentence: only the words that changed are marked,
+// removed ones struck through (<del>) and new ones highlighted (<ins>), like a tracked change.
+function wordDiff(oldText, newText) {
+  const tok = t => String(t || '').match(/\s+|[^\s.,;:!?«»“”"()]+|[.,;:!?«»“”"()]/g) || [];
+  const A = tok(oldText), B = tok(newText), n = A.length, m = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  const push = (k, t) => { const last = out[out.length - 1]; if (last && last.k === k) last.t += t; else out.push({ k, t }); };
+  while (i < n && j < m) {
+    if (A[i] === B[j]) { push('=', A[i]); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) push('-', A[i++]); else push('+', B[j++]);
+  }
+  while (i < n) push('-', A[i++]);
+  while (j < m) push('+', B[j++]);
+  // Leave spaces outside the marks, so "a <del>b</del> c" reads naturally.
+  return out.map(x => {
+    if (x.k === '=') return esc(x.t);
+    const lead = x.t.match(/^\s*/)[0], trail = x.t.match(/\s*$/)[0], core = x.t.trim();
+    if (!core) return x.k === '+' ? esc(x.t) : '';
+    return esc(lead) + (x.k === '-' ? `<del>${esc(core)}</del>` : `<ins>${esc(core)}</ins>`) + esc(trail);
+  }).join('');
+}
+
 function changedClause(s) {
   const f = clauseByNumber(s.clause); if (!f) return '';
   if (s.own) {
     const full = clauseText(f.c), a = s.anchor || {};
-    if (a.lang && a.lang !== window.PC_LANG) return `<del>${esc(s.base)}</del> <ins>${esc(s.text)}</ins>`;
-    const st = a.start != null ? a.start : full.indexOf(s.base), en = a.end != null ? a.end : st + s.base.length;
-    if (st < 0) return `<del>${esc(s.base)}</del> <ins>${esc(s.text)}</ins>`;
-    const mid = s.op === 'insert' ? esc(full.slice(st, en)) + `<ins>${esc(s.text)}</ins>`
-      : `<del>${esc(full.slice(st, en))}</del>` + (s.op === 'delete' ? '' : ` <ins>${esc(s.text)}</ins>`);
-    return esc(full.slice(0, st)) + mid + esc(full.slice(en));
+    // Written in another language than the one shown: show the wording as written.
+    if (a.lang && a.lang !== window.PC_LANG) return `<ins>${esc(s.text)}</ins>`;
+    return wordDiff(full, appliedClause(s));
   }
-  return f.c[1].map(p => {
-    if (typeof p === 'string') return esc(p);
-    const base = HOTS[p.h].base;
-    if (p.h !== s.hot) return esc(base);
-    return (base ? `<del>${esc(base)}</del>` : '') + (s.op === 'delete' ? '' : `${base ? ' ' : ''}<ins>${esc(s.text)}</ins>`);
-  }).join('');
+  const r = hotRange(s.hot); if (!r) return esc(s.text);
+  const full = r.cl[1], base = full.slice(r.start, r.end);
+  const mid = (base ? `<del>${esc(base)}</del>` : '') + (s.op === 'delete' ? '' : `${base ? ' ' : ''}<ins>${esc(s.text)}</ins>`);
+  return esc(full.slice(0, r.start)) + mid + esc(full.slice(r.end));
 }
 
 // The clause as plain text, as it would read with this suggestion applied.
@@ -147,12 +170,15 @@ function appliedClause(s) {
   const f = clauseByNumber(s.clause); if (!f) return s.text || '';
   if (s.own) {
     const full = clauseText(f.c), a = s.anchor || {};
-    const st = a.start != null ? a.start : full.indexOf(s.base), en = a.end != null ? a.end : st + s.base.length;
+    let st = a.start != null ? a.start : full.indexOf(s.base), en = a.end != null ? a.end : st + s.base.length;
+    if (s.base && full.slice(st, en) !== s.base) { st = full.indexOf(s.base); en = st + s.base.length; }
     if (st < 0 || (a.lang && a.lang !== window.PC_LANG)) return s.text || full;
     const mid = s.op === 'insert' ? full.slice(st, en) + s.text : s.op === 'delete' ? '' : s.text;
     return (full.slice(0, st) + mid + full.slice(en)).replace(/\s{2,}/g, ' ');
   }
-  return f.c[1].map(p => typeof p === 'string' ? p : p.h === s.hot ? (s.op === 'delete' ? '' : s.text) : HOTS[p.h].base).join('');
+  const r = hotRange(s.hot); if (!r) return s.text || '';
+  const full = r.cl[1];
+  return full.slice(0, r.start) + (s.op === 'delete' ? '' : s.text) + full.slice(r.end);
 }
 
 // A short label for a change: the new words, or "Remove …" for a deletion.
@@ -178,8 +204,9 @@ function breakdownHTML(items) {
 const othersLine = t => T('rate.others', { yes: pct(t.helpShare), partly: pct(t.someShare), no: pct(t.notShare), n: t.n });
 
 window.Community = {
+  SAMPLE,
   KEY, SIZE, DEMOGRAPHICS, TARGET, qLabel, oLabel,
   get me() { return ME; }, save, reset, myCounts, suggestions,
-  clauseOfHot, clauseByNumber, clauseText, changedClause, appliedClause, changeLabel, supportBar, legend, breakdownHTML, othersLine, esc, pct
+  clauseOfHot, clauseByNumber, clauseText, changedClause, appliedClause, changeLabel, wordDiff, supportBar, legend, breakdownHTML, othersLine, esc, pct
 };
 })();

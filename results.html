@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Schibsted+Grotesk:wght@400;600&display=swap">
-<link rel="stylesheet" href="site.css?v=20261126j">
-<link rel="stylesheet" href="app.css?v=20261126j">
-<script src="lang/en.js?v=20261126j"></script><script src="lang/de.js?v=20261126j"></script><script src="lang/fr.js?v=20261126j"></script><script src="i18n.js?v=20261126j"></script>
-<script src="motion.js?v=20261126j"></script>
+<link rel="stylesheet" href="site.css?v=20261202a">
+<link rel="stylesheet" href="app.css?v=20261202a">
+<script src="lang/en.js?v=20261202a"></script><script src="lang/de.js?v=20261202a"></script><script src="lang/fr.js?v=20261202a"></script><script src="i18n.js?v=20261202a"></script>
+<script src="motion.js?v=20261202a"></script>
 <style>
 /* One colour per result, used everywhere on the page. */
 .chip-sample{display:inline-flex;gap:6px;align-items:center;margin-top:14px;font-size:14px;color:var(--muted)}
@@ -55,6 +55,12 @@
 
 .more-row{display:flex;justify-content:center;margin-top:16px}
 .more-row:empty{display:none}
+
+.empty-state{background:var(--sheet);border:1px dashed var(--line);border-radius:16px;text-align:center;padding:30px 20px}
+.empty-state .big{font:600 52px/1 var(--display);color:var(--accent);margin:0 0 6px}
+.empty-state h3{margin:0 0 8px}
+.empty-state p{max-width:34em;margin:0 auto 14px;font-size:17px}
+.fewline{margin:8px 0 0;font-size:14.5px;color:var(--needs);font-weight:700}
 
 /* Badges */
 .badge{display:inline-flex;align-items:center;gap:4px;font:700 11.5px/1 var(--ui);border-radius:999px;padding:4px 9px;white-space:nowrap}
@@ -120,12 +126,12 @@
 <section class="block">
   <div class="summary" id="summary"></div>
   <div class="key" id="key" role="group"></div>
-  <p class="hint" data-i18n="results.filterHint">Click a colour to show only those changes.</p>
+  <p class="hint hint-filter" data-i18n="results.filterHint">Click a colour to show only those changes.</p>
 </section>
 
 <section class="block" id="list">
   <h2 class="sec reveal" data-i18n="results.listH">Top suggested changes, by agreement</h2>
-  <p class="hint" data-i18n="results.listHint" style="margin:-6px 0 16px">Scroll through the suggested changes. Open “By age, language and AI use” on a card to see how groups answered.</p>
+  <p class="hint hint-filter" data-i18n="results.listHint" style="margin:-6px 0 16px">Scroll through the suggested changes. Open “By age, language and AI use” on a card to see how groups answered.</p>
   <div class="cards" id="cards"></div>
   <div class="more-row" id="more"></div>
 </section>
@@ -165,12 +171,13 @@
 
 <footer class="foot wrap"><div class="in" data-i18n-html="common.footer">Public Charters · AI and Human Values, ETH Zurich, 2026. Not affiliated with the Swiss AI Initiative. Charter source: <a href="https://apertus-ai.org/pages/charter/" target="_blank" rel="noopener">apertus-ai.org</a> · Code: <a href="https://github.com/cosage-ethz/public-charters" target="_blank" rel="noopener">GitHub</a></div></footer>
 
-<script src="sample-data.js?v=20261126j"></script>
+<script src="charter-text.js?v=20261202a"></script>
+<script src="sample-data.js?v=20261202a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=20261126j"></script>
-<script src="app.js?v=20261126j"></script>
-<script src="bridge.js?v=20261126j"></script>
-<script src="community.js?v=20261126j"></script>
+<script src="config.js?v=20261202a"></script>
+<script src="app.js?v=20261202a"></script>
+<script src="bridge.js?v=20261202a"></script>
+<script src="community.js?v=20261202a"></script>
 <script>
 (() => {
 const C = window.Community, B = window.Bridge;
@@ -201,6 +208,17 @@ function render() {
   const answers = sugs.reduce((n, s) => n + s.s.n, 0);
   $('stats').textContent = T('results.statsLine', { p: C.SIZE + (me.consent ? 1 : 0), a: answers.toLocaleString(window.PC_LANG), c: sugs.length });
 
+  // Nothing yet: one clear message instead of empty charts.
+  const none = !sugs.length || !answers;
+  ['summary', 'key'].forEach(id => { $(id).hidden = none; });
+  document.querySelectorAll('.hint-filter, #bridging, #fringe').forEach(el => { el.hidden = none; });
+  if (!sugs.length) {
+    $('cards').innerHTML = `<div class="empty-state"><p class="big">0</p><h3>${esc(T('results.emptyH'))}</h3><p>${esc(T('results.empty'))}</p>
+      <p><a class="btn primary" href="participate.html">${esc(T('results.emptyBtn'))}</a></p></div>`;
+    $('more').innerHTML = '';
+    return;
+  }
+
   // Summary bar + key (both filter the list)
   const count = k => sugs.filter(s => s.s.status === k).length;
   const kinds = KINDS.filter(count);
@@ -226,6 +244,7 @@ function render() {
         ${t.heldBack ? `<p class="closecall">${esc(T('results.heldBack', { g: groupLabel(t.below[0].option), s: pct(t.below[0].score), f: pct(B.RULES.floor) }))}</p>` : ''}
         ${s.close ? `<p class="closecall">⚖ ${esc(T('results.close'))}</p>` : ''}
         <details class="more"><summary>${esc(T('demo.by'))}</summary>${C.breakdownHTML(s.ratings)}</details>` : ''}
+      ${!t.n ? `<p class="fewline">${esc(T('results.noAnswers'))}</p>` : t.n < 10 ? `<p class="fewline">${esc(T('results.fewAnswers', { n: t.n }))}</p>` : ''}
       ${k === 'needs' && !s.own ? `<p style="margin:10px 0 0"><a class="btn small" href="participate.html#rate">${esc(T('results.rateIt'))} →</a></p>` : ''}
     </article>`;
   }).join('') || `<p class="hint">${esc(T('results.none'))}</p>`;

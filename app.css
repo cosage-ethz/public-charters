@@ -55,3 +55,13 @@ dialog.pc .tc-h{display:flex;justify-content:space-between;align-items:center;ga
 dialog.pc .tc textarea{background:var(--sheet)}
 dialog.pc .link{border:0;background:none;padding:0;color:var(--ink);font:700 13px var(--ui);letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 dialog.pc .bridge-ctx{background:var(--desk);border-left:3px solid var(--v2);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+
+/* Suggest-a-change popup: edit the whole sentence, see the change as you type */
+dialog.pc .edit-text{min-height:110px;font:400 17px/1.55 var(--ui)}
+dialog.pc .preview{background:var(--desk);border-radius:10px;padding:10px 12px}
+dialog.pc .preview .clause-quote{background:none;border:0;padding:4px 0 0}
+dialog.pc .preview del{color:var(--muted)}
+dialog.pc .preview ins{color:var(--ins,#952523);text-decoration:none;background:var(--pale);padding:0 2px;border-radius:3px}
+dialog.pc .preview .key{margin-top:6px;font-size:13px}
+dialog.pc .preview .key ins{color:var(--ins,#952523);text-decoration:none;background:var(--pale);padding:0 2px;border-radius:3px}
+dialog.pc .muted{color:var(--muted)}

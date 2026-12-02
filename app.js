@@ -22,25 +22,14 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
 // ---------- charter helpers (from the sample data, in the current language) ----------
-const clauseText = c => c[1].map(p => typeof p === 'string' ? p : HOTS[p.h].base).join('');
-function clauseOfHot(k) {
-  for (const a of ARTS) for (const c of a.cl) if (c[1].some(p => p.h === k)) return { art: a, cl: c };
-  return null;
-}
+const clauseText = c => c[1];
+function clauseOfHot(k) { const r = hotRange(k); return r ? { art: r.art, cl: r.cl } : null; }
 function clauseByNumber(n) {
   for (const a of ARTS) for (const c of a.cl) if (c[0] === n) return { art: a, cl: c };
   return null;
 }
-// Offset of a hot spot inside its clause text (for insertions, the point where text is added).
-function hotOffset(c, k) {
-  let o = 0;
-  for (const p of c[1]) {
-    if (typeof p === 'string') { o += p.length; continue; }
-    if (p.h === k) return o;
-    o += HOTS[p.h].base.length;
-  }
-  return -1;
-}
+// Offset of an example change inside its clause text (for additions, the point where text is added).
+function hotOffset(c, k) { const r = hotRange(k); return r ? r.start : -1; }
 
 // ---------- small UI helpers ----------
 function toast(msg) {
@@ -178,41 +167,37 @@ function inviteDialog() {
 function proposeDialog(t) {
   const found = clauseByNumber(t.number); if (!found) return;
   const full = clauseText(found.cl);
-  const before = full.slice(0, t.start), q = full.slice(t.start, t.end), after = full.slice(t.end);
-  const shown = t.insert ? `${esc(before)}<mark>[+]</mark>${esc(after)}` : `${esc(before)}<mark>${esc(q)}</mark>${esc(after)}`;
-  const ops = t.insert
-    ? `<label><input type="radio" name="op" value="insert" checked> ${esc(T('form.addHere'))}</label>`
-    : `<label><input type="radio" name="op" value="replace" checked> ${esc(T('form.replace'))}</label>
-       <label><input type="radio" name="op" value="delete"> ${esc(T('form.remove'))}</label>
-       <label><input type="radio" name="op" value="insert"> ${esc(T('form.add'))}</label>`;
+  // One text box with the whole sentence: people edit it like a document. Words they had
+  // selected (or the phrase they clicked) are pre-selected, so they can simply type over them.
   const d = dialog(`<form>
     <p class="eyebrow">${esc(T('common.clause', { n: t.number }))} · ${esc(found.art.t)}</p>
     <h2>${esc(T('form.h'))}</h2>
     ${t.bridge ? `<p class="hint">${esc(T('form.bridge'))}</p>` : ''}
-    <p class="clause-quote">${shown}</p>
-    <fieldset><legend>${esc(T('form.what'))}</legend>${ops}</fieldset>
-    <label data-newtext>${esc(T('form.newText'))}<textarea name="new_text" placeholder="${esc(T('form.newTextPh'))}"></textarea></label>
+    <label>${esc(T('form.edit'))}<textarea name="new_text" rows="4" class="edit-text">${esc(full)}</textarea></label>
+    <div class="preview"><p class="lbl">${esc(T('form.preview'))}</p><p class="clause-quote" data-preview></p>
+      <p class="hint key">${T('rate.legend')}</p></div>
     <label>${esc(T('form.why'))}<textarea name="rationale" placeholder="${esc(T('form.whyPh'))}"></textarea></label>
     <p class="err" role="alert"></p>
     <div class="actions"><button type="button" class="btn" data-close>${esc(T('common.cancel'))}</button><button type="submit" class="btn primary">${esc(T('form.submit'))}</button></div>
   </form>`, async (fd, dlg) => {
-    const op = fd.get('op'), raw = fd.get('new_text') || '', rationale = (fd.get('rationale') || '').trim();
-    // Keep leading spaces on an insertion, so ", and ..." joins the text as typed.
-    const newText = op === 'insert' ? raw.replace(/\s+$/, '') : raw.trim();
-    if (op !== 'delete' && !newText.trim()) throw new Error(T('form.needText'));
-    const anchor = op === 'insert' && !t.insert
-      ? { quote: q, start: t.end, end: t.end } : { quote: q, start: t.start, end: t.start + q.length };
-    anchor.lang = window.PC_LANG || 'en';     // offsets refer to the charter text in this language
-    await submitProposal({ clause: t.number, op, anchor, new_text: op === 'delete' ? '' : newText, rationale });
+    const newText = String(fd.get('new_text') || '').replace(/\s+/g, ' ').trim(), rationale = (fd.get('rationale') || '').trim();
+    if (!newText || newText === full.replace(/\s+/g, ' ').trim()) throw new Error(T('form.needChange'));
+    const anchor = { quote: full, start: 0, end: full.length, lang: window.PC_LANG || 'en' };
+    await submitProposal({ clause: t.number, op: 'replace', anchor, new_text: newText, rationale });
     dlg.close();
     toast(LIVE ? T('form.sentLive') : T('form.sentSample'));
   });
-  const sync = () => {
-    const op = d.querySelector('input[name=op]:checked').value;
-    d.querySelector('[data-newtext]').hidden = op === 'delete';
+  const box = d.querySelector('[name=new_text]'), prev = d.querySelector('[data-preview]');
+  const diff = window.Community && Community.wordDiff;
+  const update = () => {
+    const now = box.value.replace(/\s+/g, ' ').trim();
+    prev.innerHTML = now === full.trim() ? `<span class="muted">${esc(T('form.previewNone'))}</span>` : diff ? diff(full, now) : esc(now);
   };
-  d.querySelectorAll('input[name=op]').forEach(r => r.addEventListener('change', sync));
-  sync();
+  box.addEventListener('input', update);
+  update();
+  box.focus();
+  if (t.start != null && t.end != null && !(t.start === 0 && t.end === full.length)) box.setSelectionRange(t.start, t.end);
+  else box.setSelectionRange(full.length, full.length);
 }
 
 // Save a suggestion (from the popup, or from the "partly" box on Take part) and tell the page.
