@@ -195,9 +195,14 @@ Change the thresholds in `config.js` (`rules`). For example, a community that pr
 ├── tools/make-seed.js         # writes seed.sql from config.js and charter-text.js
 ├── tools/fill-fallback.js     # copies the English text into the HTML
 ├── tools/score.js             # the official count of real ratings
-└── DATA_MODEL.md              # the data model
+├── DATA_MODEL.md              # the data model
+└── LICENSE                    # MIT License
 ```
 
 ## Credits
 
 Built by students of *AI and Human Values* at ETH Zurich (autumn 2026) as Public Charters. Not affiliated with the Swiss AI Initiative. The Apertus Charter included as the example is by the Swiss AI Initiative ([apertus-ai.org](https://apertus-ai.org/pages/charter/)).
+
+## Licence
+
+The Charter Kit is released under the [MIT License](LICENSE): you may use, change and share it, also commercially, as long as the licence notice stays with it. The Apertus Charter included as the example (`charter-text.js`) is by the Swiss AI Initiative; replace it with your own charter.
