@@ -99,6 +99,7 @@ The charter itself is in `charter-text.js`: the English original plus our German
 │   ├── fill-fallback.js       # copies the English text into the HTML pages
 │   └── score.js               # counts the real ratings and saves the result
 ├── DATA_MODEL.md              # the data model
+├── LICENSE                    # MIT License
 ├── CNAME                      # the website's domain (GitHub Pages)
 └── *.pdf                      # the initial brainstorming document and the project 1-pager
 ```
@@ -136,3 +137,7 @@ The project grew in steps:
 - 26 November: Draft version
 - 30 November: Final version
 - 3 December: 10–12 minute in-class presentation
+
+## Licence
+
+The code is released under the [MIT License](LICENSE). The Apertus Charter text in `charter-text.js` is by the Swiss AI Initiative; the German and French translations are ours.
