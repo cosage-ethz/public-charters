@@ -33,6 +33,8 @@ const RULES = {
   closeCall: 0.05,      // rival wordings closer than this (cautious score) are flagged as a close call
   ratingValue: { helpful: 1, somewhat: 0.5, not: 0 }
 };
+// Communities can change the thresholds in config.js (rules: {...}) without editing this file.
+if (root.PC_CONFIG && root.PC_CONFIG.rules) Object.assign(RULES, root.PC_CONFIG.rules);
 
 // ---------- one suggestion ----------
 // ratings: [{ value (1 | 0.5 | 0), reasons: [], profile: { age, lang, ... } }]

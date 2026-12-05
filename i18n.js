@@ -8,13 +8,15 @@
 // In code:  T('rate.count', { n: 3 })                  "{n}" placeholders; key_one / key_other for plurals
 (function () {
 'use strict';
-const LANGS = ['en', 'de', 'fr'];
+// Languages offered: from config.js (languages), keeping only those whose text file is loaded.
+const LANGS = (((window.PC_CONFIG || {}).languages) || ['en', 'de', 'fr']).filter(l => (window.I18N || {})[l]);
+if (!LANGS.length) LANGS.push('en');
 const KEY = 'pc-lang';
 const q = new URLSearchParams(location.search).get('lang');
 let stored = null;
 try { stored = localStorage.getItem(KEY); } catch {}
 const browser = (navigator.language || 'en').slice(0, 2).toLowerCase();
-const lang = LANGS.includes(q) ? q : LANGS.includes(stored) ? stored : LANGS.includes(browser) ? browser : 'en';
+const lang = LANGS.includes(q) ? q : LANGS.includes(stored) ? stored : LANGS.includes(browser) ? browser : LANGS[0];
 if (LANGS.includes(q)) { try { localStorage.setItem(KEY, q); } catch {} }
 window.PC_LANG = lang;
 document.documentElement.lang = lang;
@@ -49,6 +51,7 @@ function apply(root) {
   });
   // Language switch: <span data-langs></span>
   r.querySelectorAll('[data-langs]').forEach(el => {
+    if (LANGS.length < 2) { el.hidden = true; return; }   // one language: no switch
     el.classList.add('langs');
     el.setAttribute('aria-label', T('nav.language'));
     el.innerHTML = LANGS.map(l => {

@@ -1,58 +1,137 @@
-# Public Charters
+# Charter Kit
 
-**Live at [public-charters.coraliesage.com](https://public-charters.coraliesage.com)** · in English, German and French
+**Run a public charter for your own AI and community.**
 
-Public Charters lets anyone help rewrite the rules an AI model follows. It starts with the [Apertus Charter](https://apertus-ai.org/pages/charter/), the set of principles behind Apertus, Switzerland's open AI model. Visitors rate suggested changes to the charter, suggest their own, and see which changes have broad support.
+The Charter Kit lets a community decide together how an AI system should behave. Members read the rules the AI follows (its *charter*), rate suggested changes, suggest their own, and see which changes have broad support. A hospital, a school, a town or an association can run it for the AI it uses, on its own website, with a free database.
 
-This is a student project from the course *AI and Human Values* at ETH Zurich (autumn 2026). It is not run by or affiliated with the Swiss AI Initiative, and it does not change the official Apertus model.
+It is the open version of [Public Charters](https://public-charters.coraliesage.com), a student project at ETH Zurich that runs the same process for the Apertus Charter of Switzerland's open AI model. That site is the best way to see what you get. Its code is on the [`main`](https://github.com/cosage-ethz/public-charters/tree/main) branch; this `charter-kit` branch is the reusable version.
 
-This branch (`main`) is the public website for the Apertus Charter. The [`charter-kit`](https://github.com/cosage-ethz/public-charters/tree/charter-kit) branch is the same platform packaged for other communities, such as a hospital, school or town, to run for their own AI and charter.
+> **For technical teams.** Setting it up takes about an hour if you are comfortable editing text files, using GitHub and pasting SQL into a web console. No server or programming is needed: the site is plain HTML and JavaScript, and the database is a free [Supabase](https://supabase.com) project.
 
-## The website
+## What your community gets
 
-| Page | File | What it does |
-|---|---|---|
-| Home | `index.html` | What an AI charter is, why it matters, how to take part |
-| Take part | `participate.html` | Join (consent and three optional questions), rate suggested changes one at a time, suggest your own by editing a sentence like a document |
-| Stats | `results.html` | Every suggested change and how it was rated: the most agreed first, changes that every group supports, and ideas popular with smaller groups |
-| Read the charter | `charter.html` | The full charter (11 articles), with the phrases people want to change highlighted. A switch shows the charter with the accepted changes applied |
-| About | `about.html` | Who we are, how votes are counted, what happens with your data, the research behind it |
-| Organise | `organise.html` | For admins only (not in the menu): phases, participation, invitations |
+- **A home page** that explains what your charter is and invites people to take part.
+- **Take part:** people join with their email (no password), answer three optional questions, then rate suggested changes one at a time (*yes, better · partly · no*, or skip). Each change shows the sentence with the change marked, the reason, and an example. Choosing *partly* lets them rewrite the sentence their way.
+- **Suggest a change:** pick any sentence of your charter and edit it like a document. The change is marked as they type.
+- **Stats:** every suggested change and how it was rated, changes every group supports, and ideas popular with smaller groups, so minority views stay visible.
+- **Read the charter:** the full charter with the phrases people want to change highlighted, and a view with the accepted changes applied.
+- **Organise (admins):** phases, participation numbers, invitation links.
+- **Several languages:** English, German and French included; add or remove languages in one setting.
+- **A transparent vote-counting rule:** explained in plain words on the site, with thresholds you can set (see [The vote-counting rule](#the-vote-counting-rule)).
+- **Accessibility:** keyboard navigation, screen-reader support, sufficient colour contrast, reduced motion, readable without JavaScript.
 
-**How votes are counted** (`bridge.js`): each answer counts as an approval (yes 1, partly ½, no 0). Every change starts with 3 pretend yes and 3 pretend no in each language group, so a handful of votes cannot swing it. The overall score is the average of the language groups, so each group counts the same however many of its members turn up. A change is accepted with at least 10 answers, a score of at least 60%, and no language group below 40%. Age and AI use only produce breakdowns. When rival wordings of the same phrase both pass, the better-supported one is chosen. All limits are in `RULES` at the top of `bridge.js`; the About page explains the rule in plain words.
-
-## What is real and what is sample data
-
-- **Real:** sign-in, consent, profile answers, ratings and suggested changes are saved in the database. `tools/score.js` counts the real ratings with the same rule as the website.
-- **Sample:** until enough people take part, the pages show a sample round of 140 made-up participants and 23 example suggested changes, clearly labelled. Visitors' own answers are added on top, in their browser. Preview the site without it by adding `?sample=0` to any address; switch it off for real with `sampleData: false` in `config.js`.
-- **Not yet:** the pages do not read real suggestions and ratings back from the database. That is the first item under [Future work](#future-work).
-
-## Running it locally
+## Try it first (5 minutes)
 
 ```
+git clone -b charter-kit https://github.com/cosage-ethz/public-charters.git my-charter
+cd my-charter
 python3 -m http.server 8000
 ```
 
-Then open [http://localhost:8000](http://localhost:8000). The local copy uses the real database (see `config.js`), so signing in and suggesting changes there is saved for real.
+Open [http://localhost:8000](http://localhost:8000). With no database connected, the kit runs in **demo mode**: it shows a sample round on the Apertus Charter (140 made-up participants), and your own answers stay in your browser.
 
-## Setting up the database
+## Setting up
 
-You need a free [Supabase](https://supabase.com) account.
+### 1. Copy the kit
 
-1. Create a project in an EU region (Frankfurt).
-2. In the SQL editor, run `supabase/schema.sql`, then `supabase/seed.sql`. This creates the open space `apertus` with the full charter. (An existing database that still has the 9-sentence excerpt only needs `supabase/charter-full.sql`.)
-3. Under Authentication → URL Configuration, set the site URL to `https://public-charters.coraliesage.com` and add it, plus `http://localhost:8000/**`, as redirect URLs.
-4. Copy the project URL and the public key from Project settings → API into `config.js`. The public key is meant to be public: the access rules in `schema.sql` decide what each visitor can read and write. **Never put the `service_role` key in the website.**
-5. **Connect your own email sender.** Supabase's built-in sender only manages a few sign-in emails per hour for the whole site. A free [Brevo](https://brevo.com) account (300 emails a day) works: enter its SMTP details under Authentication → Emails → SMTP Settings, then raise the limit under Authentication → Rate Limits.
-6. Sign in on the site once, then make yourself an admin in the SQL editor:
+Fork this repository on GitHub (or create a new repository from the `charter-kit` branch). Everything below happens in your copy.
 
-   ```sql
-   insert into membership (space_id, user_id, role)
-   select s.id, u.id, r from space s, auth.users u, (values ('admin'), ('member')) as v(r)
-   where s.slug = 'apertus' and u.email = 'you@example.org';
+### 2. Settings: `config.js`
+
+The one file for your community's choices. Each option is explained in the file:
+
+| Setting | What it does |
+|---|---|
+| `supabaseUrl`, `supabaseAnonKey` | Your database (step 6). Empty = demo mode. |
+| `space`, `spaceName` | A short id (e.g. `cantonal-hospital`) and the name people see. |
+| `access` | `'open'` (anyone who signs in can take part) or `'invite'` (invitation link only). |
+| `languages` | Languages offered, first = default, e.g. `['de', 'fr']` or `['en']`. |
+| `sampleData` | The made-up sample round. Switch it **off** (`false`) once your own charter is in. |
+| `rules` | The vote-counting thresholds (see below). |
+
+### 3. Your charter: `charter-text.js`
+
+Replace the Apertus Charter with yours, in each language you offer. The format is a list of articles, each with numbered parts:
+
+```js
+window.CHARTER_TEXT = {
+  en: [
+    [1, 'Patient safety', [
+      ['1.1', 'The AI never gives medicine doses without referring to a pharmacist or doctor.'],
+      ['1.2', 'In an emergency it immediately gives the emergency number.']
+    ]],
+    [2, 'Privacy', [
+      ['2.1', 'The AI does not store health data without explicit consent.']
+    ]]
+  ],
+  de: [ /* the same articles and numbers, in German */ ]
+};
+```
+
+Keep the numbers the same in every language. A part may continue the previous one (start with *and…*); the charter page shows each article as running text.
+
+### 4. Your texts: `lang/*.js`
+
+All words on the site are in `lang/en.js`, `lang/de.js` and `lang/fr.js`, one file per language with the same keys. The kit's texts describe the Apertus Charter and the ETH project, so rewrite at least:
+
+- `home`: the homepage (headline, explainer, the "Who uses one?" examples)
+- `about`: who you are, what you do with people's data
+- `viewer.notice`, `common.footer`, `common.sampleNote`: notes about the charter's source and your organisation
+- `brand.kicker` (the small line above the logo), and the logo text `public charters` in the header of each HTML page
+
+Rules for editing: change only the text between the quotes, keep placeholders like `{n}`, and write apostrophes as `’` (never `'`). Then run:
+
+```
+node tools/fill-fallback.js
+```
+
+It copies your English text into the HTML, so pages read well without JavaScript and in search engines.
+
+### 5. Example changes (optional)
+
+`sample-data.js` holds example suggested changes for the Apertus Charter, used by the sample round. With your own charter, either switch `sampleData` off (recommended), or write your own examples there. The sample round lets you show the site to colleagues before anyone has taken part.
+
+### 6. The database (Supabase, free)
+
+1. Create a project at [supabase.com](https://supabase.com), in an EU region if your members are in Switzerland or the EU.
+2. Generate the setup for your community: `node tools/make-seed.js`. It writes `supabase/seed.sql` from `config.js` and `charter-text.js`.
+3. In the Supabase **SQL editor**, run `supabase/schema.sql`, then `supabase/seed.sql`.
+4. Under **Authentication → URL Configuration**, set the site URL to your website's address and add `https://your-address/**` (and `http://localhost:8000/**` for testing) as redirect URLs.
+5. Copy the project URL and the public key from **Project settings → API** into `config.js`. The public key is meant to be public: the access rules in `schema.sql` decide what each visitor can read and write. **Never put the `service_role` key in the website.**
+6. **Connect an email sender.** Supabase's built-in sender only allows a few sign-in emails per hour *for the whole site*. A free [Brevo](https://brevo.com) account (300 emails a day) works: verify a sender address, create an SMTP key, enter the details under **Authentication → Emails → SMTP Settings**, then raise **Authentication → Rate Limits**. Without this, sign-in breaks as soon as a handful of people join at once.
+
+### 7. Publish the website
+
+Any static web host works. With **GitHub Pages**: Settings → Pages → deploy from your branch. For your own domain, add it there (GitHub creates a `CNAME` file) and point your domain's DNS to GitHub.
+
+After any change to a file, raise the version number in the `?v=…` links of the pages, so visitors don't get old cached files.
+
+### 8. Make yourself admin
+
+Sign in on your site once, then run in the SQL editor (with your space id and email):
+
+```sql
+insert into membership (space_id, user_id, role)
+select s.id, u.id, r from space s, auth.users u, (values ('admin'), ('member')) as v(r)
+where s.slug = 'my-community' and u.email = 'you@example.org';
+```
+
+An **Organise** link now appears in the account bar.
+
+## Running a round
+
+1. **Invite people.** For an open space, share the address (a QR code works well on posters). For an invite-only space, create invitation links on the Organise page and send them through your usual channels.
+2. **Collect.** Give people one to three weeks. About 10 minutes each is a good share.
+3. **Count.** Ratings are private, so the official count runs on your own computer with the service-role key:
+
+   ```
+   SUPABASE_URL=https://xxxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node tools/score.js
    ```
 
-To see how many people have taken part, run this in the SQL editor:
+   It applies the same rule as the website, prints a table, and saves the result in the database (`aggregation_run`, `cohort`, `score`). Add `--dry` to count without saving.
+4. **Publish** the accepted changes as a new version of your charter, and tell participants what changed.
+
+To see participation at any time, run in the SQL editor:
 
 ```sql
 select
@@ -62,77 +141,63 @@ select
   (select count(*) from proposal)                                            as suggested_changes;
 ```
 
-## Editing the text
+## The vote-counting rule
 
-Every word on the site is in three files with the same structure: `lang/en.js`, `lang/de.js` (Swiss spelling, formal *Sie*) and `lang/fr.js` (*vous*). Each is grouped by page: `home`, `take`/`join`/`rate`/`propose`/`done` (Take part), `results` (Stats), `viewer` (the charter page), `about`, plus shared parts (`nav`, `status`, `answer`, `form`, `acct`, `demo`, `common`).
+Each answer counts as an approval: *yes* 1, *partly* ½, *no* 0. Groups come from one profile question (language by default); people who skip it form their own group.
 
-- Change only the text between the quotes, and keep the key names identical in all three files.
-- `<b>…</b>` is bold, `<em>…</em>` makes the second half of a big headline red, `<a href="…">…</a>` is a link.
-- Keep placeholders like `{n}` and `{email}`; they are filled in automatically.
-- Write apostrophes inside a text as `’`, never `'`, or the file breaks.
-- **After editing `lang/en.js`, run `node tools/fill-fallback.js`.** It copies the English text into the HTML, so pages are readable without JavaScript and for search engines.
-- After changing any file, raise the version number in the `?v=…` links of the pages (or ask whoever deploys), so visitors don't get old cached files.
+- **Caution with few answers:** each group starts with `prior` pretend yes and pretend no (default 3), so a handful of votes cannot swing a result.
+- **Each group counts the same:** the overall score is the average of the groups, however many members each has.
+- **Accepted** with at least `minRatings` answers (10), an overall score of at least `pass` (60%), and no group below `floor` (40%).
+- **Divided** when it passes overall but a group is below the floor, or when at least 30% say yes and 30% say no.
+- **Rival wordings:** when two versions of the same sentence both pass, the better-supported one is chosen; close calls are flagged.
+- The other profile questions only produce breakdowns, never decisions.
 
-The charter itself is in `charter-text.js`: the English original plus our German and French translations, which are unofficial and should be checked by native speakers. The example suggested changes are in `sample-data.js`, with their translations under `sample` at the end of `lang/de.js` and `lang/fr.js`.
+Change the thresholds in `config.js` (`rules`). For example, a community that prefers a simple majority without a group floor can set `floor: 0`. The About page explains the rule to participants; update its text in `lang/*.js` if you change it. The full logic is in `bridge.js`.
 
-## Repository
+## Changing more
+
+- **Languages:** to add one, copy `lang/en.js` to `lang/xx.js`, translate it, load it in every page's `<head>` next to the others, add `'xx'` to `languages` in `config.js`, and add your charter in that language to `charter-text.js`.
+- **Profile questions** (age, language, AI use): the questions are in `community.js` (`DEMOGRAPHICS`), their labels in `lang/*.js` under `demo`, and the database list in `tools/make-seed.js`. Ask only what you need.
+- **Colours and look:** the colours are defined at the top of `site.css`; keep the verdict colours dark enough for accessible contrast.
+- **Fine-tuning a model** on your accepted changes is not built yet; `kit.config.json` holds the planned settings.
+
+## Data and privacy
+
+- People sign in with an email address; Supabase stores it in its own authentication table, never shown on the site.
+- Ratings, profile answers and consent are private to each person (row-level security in `schema.sql`). Only totals are shown, and groups smaller than 5 are never shown separately.
+- Suggested changes and their reasons are shown without names.
+- Choose an EU region for the database, tell people what you collect and why (the Take part page has a consent step, its text is in `lang/*.js` under `join`), and delete data you no longer need. This is not legal advice: check your organisation's data-protection rules.
+
+## Known limits
+
+- The pages do not yet read real suggestions and ratings back from the database; until then they show the sample round (if switched on) plus each visitor's own answers, and the official count comes from `tools/score.js`.
+- One person with several email addresses could vote more than once.
+- See the [future work list](https://github.com/cosage-ethz/public-charters/tree/main#future-work) on `main` for what is planned.
+
+## Files
 
 ```
 .
+├── config.js                  # your community's settings
+├── charter-text.js            # your charter, in each language
+├── lang/en.js, de.js, fr.js   # all text on the site
 ├── index.html, participate.html, results.html, charter.html, about.html, organise.html
-├── lang/en.js, de.js, fr.js   # all text, one file per language
-├── i18n.js                    # picks the language (?lang=, saved choice, browser) and fills in the text
-├── charter-text.js            # the full Apertus Charter: English original, German and French translations
-├── sample-data.js             # example suggested changes for the sample round
+├── i18n.js                    # languages
+├── sample-data.js             # example changes for the sample round
 ├── bridge.js                  # the vote-counting rule (browser and Node)
-├── community.js               # the sample round, this browser's own answers, shared display pieces
+├── community.js               # sample round, visitor's own answers, profile questions
 ├── journey.js                 # the Take part steps
-├── app.js / app.css           # sign-in and the suggest-a-change popup, shared by all pages
-├── site.css, motion.js        # shared styles and scroll animations
-├── config.js                  # database connection, sample data on/off, space name
-├── kit.config.json            # model and pipeline settings for fine-tuning (not used yet)
-├── supabase/
-│   ├── schema.sql             # tables, access rules and functions
-│   ├── seed.sql               # the open 'apertus' space with the full charter
-│   └── charter-full.sql       # one-off upgrade for a database that still has the excerpt
-├── tools/
-│   ├── fill-fallback.js       # copies the English text into the HTML pages
-│   └── score.js               # counts the real ratings and saves the result
-├── DATA_MODEL.md              # the data model
-├── CNAME                      # the website's domain (GitHub Pages)
-└── *.pdf                      # the initial brainstorming document and the project 1-pager
+├── app.js / app.css           # sign-in, invitations and the suggest-a-change popup
+├── site.css, motion.js        # styles and animations
+├── kit.config.json            # planned fine-tuning settings
+├── supabase/schema.sql        # tables, access rules, functions
+├── supabase/seed.sql          # your space and charter (generated by tools/make-seed.js)
+├── tools/make-seed.js         # writes seed.sql from config.js and charter-text.js
+├── tools/fill-fallback.js     # copies the English text into the HTML
+├── tools/score.js             # the official count of real ratings
+└── DATA_MODEL.md              # the data model
 ```
 
-## Future work
+## Credits
 
-**Next fixes**
-
-- **Show real data on the website.** Read real suggested changes and rating totals back from the database, so the Stats page, the charter page and the changes to rate reflect real participants. Then switch off the sample data.
-- **Safeguards against charter bloat and misuse.** Stop the charter from growing endlessly with additions, and protect the vote from bots and bad actors (for example several accounts per person, or coordinated voting).
-- **Organise suggested changes by theme.** Group proposals by topic, which becomes important once many have been submitted, so people can find and compare related ones.
-- **Compare our two voting views.** Test how well the quiz-style view, which shows one suggested change at a time, works against the in-place view, where people read, edit and vote directly within the charter text.
-- **A space for discussion.** A separate page where people can debate and share texts and concerns about AI and alignment.
-
-**Also planned**
-
-- Let people choose which articles of the charter they work on.
-- A head-to-head vote when two rival wordings are close ("close call").
-- Native-speaker review of the German and French translations, including the charter itself.
-- Fine-tune a small copy of Apertus on the accepted changes and publish a before-and-after scorecard (settings in `kit.config.json`).
-- Export the anonymised results as a public dataset (for example on Hugging Face) for social scientists and computer scientists.
-
-## Project history
-
-The project grew in steps:
-
-1. Build a platform prototype (visualisation and backend), collect first charter edits from family and friends, and research opinion aggregation and voting methods. Backend: Supabase (Postgres, accounts, access rules, EU hosting for GDPR and Swiss data law, free plan).
-2. Build the opinion-aggregation mechanism, live views and personal views.
-3. Make the pipeline modular so other communities can run their own public charters (the `charter-kit` branch), offer fine-tuned small Apertus versions, and publish the data.
-
-### Documents and deadlines
-
-- 6 November: [1-pager](https://docs.google.com/document/d/1uiNv3wiHFuFnpSBEH5XlCaNscwk9bIWvY1uUpk8HSD8/edit?usp=sharing)
-- 23 November: [Half-page progress note](https://docs.google.com/document/d/1eZqBLXRaK0G6BPYF9t8VtyKy-xgoJ3hmOeAgIPPXdVg/edit?tab=t.0)
-- 26 November: Draft version
-- 30 November: Final version
-- 3 December: 10–12 minute in-class presentation
+Built by students of *AI and Human Values* at ETH Zurich (autumn 2026) as Public Charters. Not affiliated with the Swiss AI Initiative. The Apertus Charter included as the example is by the Swiss AI Initiative ([apertus-ai.org](https://apertus-ai.org/pages/charter/)).

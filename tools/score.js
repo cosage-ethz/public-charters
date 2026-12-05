@@ -23,7 +23,9 @@ const ROOT = path.join(__dirname, '..');
 const B = require(path.join(ROOT, 'bridge.js'));
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry'), SAMPLE = args.includes('--sample');
-const SLUG = (args.find(a => a.startsWith('--space=')) || '--space=apertus').slice(8);
+// The space: --space=..., else the one in config.js.
+const CONFIG_SPACE = (() => { try { const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8'), ctx); return ctx.window.PC_CONFIG.space; } catch { return 'apertus'; } })();
+const SLUG = (args.find(a => a.startsWith('--space=')) || '--space=' + CONFIG_SPACE).slice(8);
 const METHOD = 'approval_floor', VERSION = '1';
 
 // A fixed uuid for a change id, so the same change gets the same score row id in every run.
